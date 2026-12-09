@@ -1,0 +1,34 @@
+{
+  "name": "gasyava-visuals",
+  "productName": "Gasyava Visuals",
+  "version": "1.0.0",
+  "description": "Лаунчер Minecraft Fabric 1.21.11",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "dependencies": {
+    "minecraft-launcher-core": "^3.18.2"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "dev.gasyava.visuals",
+    "productName": "Gasyava Visuals",
+    "icon": "icon.png",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "icon.png"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "icon.png"
+    },
+    "artifactName": "Gasyava-Visuals.exe"
+  }
+}
