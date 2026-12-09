@@ -58,7 +58,7 @@ pre{margin:0;height:380px;overflow:auto;background:#0b0d1d;border:1px solid var(
   <section id="set"><h1>Настройки</h1><p class="sub">Ник, память и запуск.</p>
     <div class="box"><label>Ник в игре <input type="text" id="nick" maxlength="16"></label></div>
     <div class="box"><label>Оперативная память <span id="ramv"></span></label><input type="range" id="ram" min="2" max="16"></div>
-    <div class="box"><label>Путь к Java 21 <input type="text" id="java" placeholder="java"></label></div>
+    <div class="box"><label>Путь к Java (необязательно) <input type="text" id="java" placeholder="скачается сама"></label></div>
     <div class="box"><label>Сворачивать лаунчер при запуске <button class="sw" id="min"></button></label></div>
     <div class="box"><label>Папка игры <button class="btn" id="fold">Открыть</button></label></div>
   </section>
@@ -71,7 +71,7 @@ function chips(){const n=Object.values(S.mods).filter(Boolean).length;$('cmods')
 function drawMods(){$('ml').innerHTML='';M.forEach(m=>{const r=document.createElement('div');r.className='row';r.innerHTML=`<div><b>${m.name}</b><small>${m.desc}</small></div>`;const s=document.createElement('button');s.className='sw'+(S.mods[m.slug]?' on':'');s.onclick=()=>{S.mods[m.slug]=!S.mods[m.slug];s.classList.toggle('on');save();chips()};r.append(s);$('ml').append(r)})}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t))});
 api.state().then(d=>{S=d.settings;M=d.mods;$('ver').textContent='Minecraft '+d.mc+' · Fabric';$('cmc').textContent=d.mc;
- $('nick').value=S.nick;$('ram').value=S.ram;$('ramv').textContent=S.ram+' ГБ';$('java').value=S.java;$('min').classList.toggle('on',S.minimize);drawMods();chips();
+ $('nick').value=S.nick;$('ram').value=S.ram;$('ramv').textContent=S.ram+' ГБ';$('java').value=S.java==='java'?'':S.java;$('min').classList.toggle('on',S.minimize);drawMods();chips();
  $('nick').oninput=e=>{S.nick=e.target.value;save()};
  $('ram').oninput=e=>{S.ram=+e.target.value;$('ramv').textContent=S.ram+' ГБ';save();chips()};
  $('java').oninput=e=>{S.java=e.target.value;save()};

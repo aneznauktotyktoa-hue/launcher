@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { execFile } = require('child_process');
 const { Client, Authenticator } = require('minecraft-launcher-core');
 
 const MC = '1.21.11';
@@ -16,7 +17,7 @@ const MODS = [
   { slug: 'lambdynamiclights', name: 'LambDynamicLights', desc: 'Свет от предметов в руке' }
 ];
 const defaults = {
-  nick: 'Gasyava', ram: 4, java: 'java', minimize: true,
+  nick: 'Gasyava', ram: 4, java: '', minimize: true,
   mods: { 'fabric-api': true, sodium: true, iris: true, zoomify: true, visuality: true, lambdynamiclights: false }
 };
 
@@ -43,6 +44,42 @@ async function download(url, file) {
   if (!r.ok) throw new Error(`Не скачалось: ${url}`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+}
+
+
+const runtimeDir = path.join(root, 'runtime');
+function findJava() {
+  try {
+    for (const d of fs.readdirSync(runtimeDir)) {
+      const p = path.join(runtimeDir, d, 'bin', 'java.exe');
+      if (fs.existsSync(p)) return p;
+    }
+  } catch {}
+  return null;
+}
+function unzip(zip, dest) {
+  return new Promise((res, rej) => {
+    execFile('tar', ['-xf', zip, '-C', dest], e => {
+      if (!e) return res();
+      execFile('powershell', ['-NoProfile', '-Command',
+        `Expand-Archive -LiteralPath '${zip}' -DestinationPath '${dest}' -Force`], e2 => e2 ? rej(e2) : res());
+    });
+  });
+}
+async function ensureJava(s) {
+  if (s.java && s.java !== 'java') return s.java;
+  let j = findJava();
+  if (j) return j;
+  send('stage', 'Скачиваю Java 21 (один раз, ~50 МБ)…');
+  log('Скачиваю Java 21…');
+  fs.mkdirSync(runtimeDir, { recursive: true });
+  const zip = path.join(root, 'java21.zip');
+  await download('https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jre/hotspot/normal/eclipse', zip);
+  await unzip(zip, runtimeDir);
+  try { fs.unlinkSync(zip); } catch {}
+  j = findJava();
+  if (!j) throw new Error('Не удалось установить Java автоматически.');
+  return j;
 }
 
 async function installFabric() {
@@ -82,6 +119,7 @@ async function play() {
   try {
     const s = loadSettings();
     if (!s.nick.trim()) throw new Error('Введи ник в настройках.');
+    const javaPath = await ensureJava(s);
     send('stage', 'Проверяю Fabric…');
     const id = await installFabric();
     send('stage', 'Проверяю моды…');
@@ -94,11 +132,11 @@ async function play() {
     l.on('close', c => { send('closed', c); win && win.restore(); busy = false; });
     const proc = await l.launch({
       authorization: Authenticator.getAuth(s.nick.trim()),
-      root, javaPath: s.java || 'java',
+      root, javaPath,
       version: { number: MC, type: 'release', custom: id },
       memory: { max: `${s.ram}G`, min: '1G' }
     });
-    if (!proc) throw new Error('Не удалось запустить. Проверь Java 21 в настройках.');
+    if (!proc) throw new Error('Не удалось запустить. Подробности смотри во вкладке «Журнал».');
     send('stage', 'Запускаю Minecraft…');
     if (s.minimize) win.minimize();
   } catch (e) {
