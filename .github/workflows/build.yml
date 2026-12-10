@@ -5,9 +5,6 @@ on:
 jobs:
   build:
     runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: eclips-launcher
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,4 +15,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Eclips-exe
-          path: eclips-launcher/dist/Eclips.exe
+          path: dist/Eclips.exe
