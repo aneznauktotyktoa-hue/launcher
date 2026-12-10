@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
-title Gasyava Visuals
-echo === Gasyava Visuals ===
+title Eclips
+echo === Eclips ===
 where node >nul 2>nul
 if errorlevel 1 goto nonode
 where java >nul 2>nul

@@ -1,4 +1,4 @@
-Gasyava Visuals — лаунчер Minecraft Fabric 1.21.11
+Eclips — лаунчер Minecraft Fabric 1.21.11
 
 Нужно: Node.js 18+ (nodejs.org) и Java 21.
 
@@ -9,5 +9,5 @@ Gasyava Visuals — лаунчер Minecraft Fabric 1.21.11
 2) Запуск лаунчера:                     npm start
 3) Сборка установщика .exe:             npm run dist   (файл появится в папке dist)
 
-Данные и моды лежат в %APPDATA%\.gasyava
+Данные и моды лежат в %APPDATA%\.eclips
 Вход офлайн (по нику), без лицензионного аккаунта.

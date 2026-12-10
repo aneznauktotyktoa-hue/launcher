@@ -5,10 +5,11 @@ const { execFile } = require('child_process');
 const { Client, Authenticator } = require('minecraft-launcher-core');
 
 const MC = '1.21.11';
-const root = path.join(app.getPath('appData'), '.gasyava');
+const root = path.join(app.getPath('appData'), '.eclips');
 const modsDir = path.join(root, 'mods');
 const cfgFile = path.join(root, 'settings.json');
 const MODS = [
+  { slug: 'eclips-visuals', name: 'Eclips Visuals', desc: 'Свои визуалы: шляпы, хитбоксы, HUD (меню на правом Shift)', bundled: true },
   { slug: 'fabric-api', name: 'Fabric API', desc: 'Нужен почти всем модам' },
   { slug: 'sodium', name: 'Sodium', desc: 'Быстрая отрисовка, больше FPS' },
   { slug: 'iris', name: 'Iris Shaders', desc: 'Поддержка шейдеров' },
@@ -17,8 +18,8 @@ const MODS = [
   { slug: 'lambdynamiclights', name: 'LambDynamicLights', desc: 'Свет от предметов в руке' }
 ];
 const defaults = {
-  nick: 'Gasyava', ram: 4, java: '', minimize: true,
-  mods: { 'fabric-api': true, sodium: true, iris: true, zoomify: true, visuality: true, lambdynamiclights: false }
+  nick: 'Player', ram: 4, java: '', minimize: true,
+  mods: { 'eclips-visuals': true, 'fabric-api': true, sodium: true, iris: true, zoomify: true, visuality: true, lambdynamiclights: false }
 };
 
 let win, busy = false;
@@ -26,7 +27,7 @@ const send = (ch, d) => win && !win.isDestroyed() && win.webContents.send(ch, d)
 const log = (m) => send('log', String(m).trim());
 
 function loadSettings() {
-  try { return { ...defaults, ...JSON.parse(fs.readFileSync(cfgFile, 'utf8')) }; }
+  try { const s = JSON.parse(fs.readFileSync(cfgFile, 'utf8')); return { ...defaults, ...s, mods: { ...defaults.mods, ...(s.mods || {}) } }; }
   catch { return { ...defaults }; }
 }
 function saveSettings(s) {
@@ -35,12 +36,12 @@ function saveSettings(s) {
 }
 
 async function getJson(url) {
-  const r = await fetch(url, { headers: { 'User-Agent': 'GasyavaVisuals/1.0' } });
+  const r = await fetch(url, { headers: { 'User-Agent': 'EclipsLauncher/1.0' } });
   if (!r.ok) throw new Error(`${r.status} ${url}`);
   return r.json();
 }
 async function download(url, file) {
-  const r = await fetch(url, { headers: { 'User-Agent': 'GasyavaVisuals/1.0' } });
+  const r = await fetch(url, { headers: { 'User-Agent': 'EclipsLauncher/1.0' } });
   if (!r.ok) throw new Error(`Не скачалось: ${url}`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
@@ -106,6 +107,13 @@ async function syncMods(s) {
   fs.mkdirSync(modsDir, { recursive: true });
   for (const m of MODS) {
     const file = path.join(modsDir, `${m.slug}.jar`);
+    if (m.bundled) {
+      if (s.mods[m.slug]) {
+        try { fs.writeFileSync(file, fs.readFileSync(path.join(__dirname, 'assets', `${m.slug}.jar`))); }
+        catch (e) { log(`Не удалось установить ${m.name}: ${e.message}`); }
+      } else if (fs.existsSync(file)) fs.unlinkSync(file);
+      continue;
+    }
     if (!s.mods[m.slug]) { if (fs.existsSync(file)) fs.unlinkSync(file); continue; }
     if (fs.existsSync(file)) continue;
     try { log(`Скачиваю мод ${m.name}…`); await installMod(m); }
@@ -148,7 +156,7 @@ async function play() {
 app.whenReady().then(() => {
   win = new BrowserWindow({
     width: 980, height: 640, minWidth: 820, minHeight: 560,
-    backgroundColor: '#11142a', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
+    backgroundColor: '#130a0e', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js') }
   });
   win.loadFile('index.html');
