@@ -1,0 +1,36 @@
+{
+  "name": "eclips",
+  "productName": "Eclips",
+  "version": "1.0.0",
+  "description": "Eclips - лаунчер Minecraft Fabric 1.21.11",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "dependencies": {
+    "minecraft-launcher-core": "^3.18.2"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "dev.eclips.launcher",
+    "productName": "Eclips",
+    "icon": "icon.ico",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "icon.png",
+      "assets/**",
+      "icon.ico"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "icon.ico"
+    },
+    "artifactName": "Eclips.exe"
+  }
+}
