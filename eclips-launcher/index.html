@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Eclips</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+<style>
+:root{--bg:#130a0e;--pan:#201118;--line:#3d1b27;--tx:#fdf0f2;--mu:#c99aa5;--v:#ff4d63;--b:#c4183a;--c:#ff8a5c;--ok:#ff5468;--er:#ffb3bb}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:210px 1fr;overflow:hidden}
+aside{background:var(--pan);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.brand img{width:46px;height:46px}.brand b{font-size:17px;line-height:1.15}
+.tab{all:unset;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--mu);font-weight:600}
+.tab:hover{background:#2c1620}.tab.on{color:#fff;background:linear-gradient(90deg,var(--v),var(--b))}
+.ver{margin-top:auto;color:var(--mu);font-size:13px}
+main{padding:28px 32px;overflow:auto}
+section{display:none}section.on{display:block}
+h1{margin:0 0 4px;font-size:26px}.sub{color:var(--mu);margin:0 0 20px}
+.hero{padding:26px;border-radius:14px;background:linear-gradient(135deg,#9c0f2b,#e0334a 58%,#ff7a52)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 22px}.chip{padding:2px 11px;border-radius:99px;background:#ffffff26;font-size:13px}
+.play{all:unset;display:block;width:100%;max-width:320px;padding:15px;text-align:center;cursor:pointer;background:#fff;color:#b3122f;font-weight:700;font-size:20px;border-radius:10px;box-shadow:0 4px 0 #0003}
+.play:hover{background:#fff1f3}.play:active{transform:translateY(3px);box-shadow:none}.play[disabled]{opacity:.7;cursor:progress}
+.bar{height:10px;max-width:320px;margin-top:18px;background:#0003;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+.st{margin:8px 0 0;min-height:22px;font-size:14px}.st.err{color:#ffd0d0;font-weight:600}
+.list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--pan);border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row div{flex:1}.row b{display:block}.row small{color:var(--mu)}
+.sw{all:unset;width:44px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--ok)}.sw.on::after{left:23px}
+.box{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+input[type=text]{width:240px;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+input[type=range]{width:100%;margin-top:10px;accent-color:var(--v)}
+.btn{all:unset;padding:8px 14px;border-radius:8px;background:#3d1b27;cursor:pointer;font-weight:600}.btn:hover{background:#512434}
+pre{margin:0;height:380px;overflow:auto;background:#0d0508;border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.5 Consolas,monospace;color:#e3b9c2;white-space:pre-wrap}
+.note{color:var(--mu);font-size:13px;margin-top:10px}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+</style></head><body>
+<aside>
+  <div class="brand"><img src="icon.png" alt=""><b style="font-size:22px">Eclips</b></div>
+  <button class="tab on" data-t="play">Играть</button>
+  <button class="tab" data-t="mods">Моды</button>
+  <button class="tab" data-t="set">Настройки</button>
+  <button class="tab" data-t="log">Журнал</button>
+  <div class="ver" id="ver"></div>
+</aside>
+<main>
+  <section id="play" class="on">
+    <h1>Готов к запуску</h1><p class="sub">Сборка с визуальными модами и шейдерами.</p>
+    <div class="hero">
+      <b style="font-size:20px">Eclips Pack</b>
+      <div class="chips"><span class="chip">Fabric</span><span class="chip" id="cmc"></span><span class="chip" id="cmods"></span><span class="chip" id="cram"></span></div>
+      <button class="play" id="go">Играть</button>
+      <div class="bar"><i id="fill"></i></div><p class="st" id="st"></p>
+    </div>
+  </section>
+  <section id="mods"><h1>Моды</h1><p class="sub">Включённые моды скачаются автоматически при запуске.</p><div class="list" id="ml"></div>
+    <p class="note">Моды берутся с Modrinth. Если у мода нет версии под текущую игру, он пропустится.</p></section>
+  <section id="set"><h1>Настройки</h1><p class="sub">Ник, память и запуск.</p>
+    <div class="box"><label>Ник в игре <input type="text" id="nick" maxlength="16"></label></div>
+    <div class="box"><label>Оперативная память <span id="ramv"></span></label><input type="range" id="ram" min="2" max="16"></div>
+    <div class="box"><label>Путь к Java (необязательно) <input type="text" id="java" placeholder="скачается сама"></label></div>
+    <div class="box"><label>Сворачивать лаунчер при запуске <button class="sw" id="min"></button></label></div>
+    <div class="box"><label>Папка игры <button class="btn" id="fold">Открыть</button></label></div>
+  </section>
+  <section id="log"><h1>Журнал</h1><p class="sub">Что делает лаунчер и игра.</p><pre id="lg"></pre></section>
+</main>
+<script>
+const $=i=>document.getElementById(i);let S,M;
+const save=()=>api.save(S);
+function chips(){const n=Object.values(S.mods).filter(Boolean).length;$('cmods').textContent=n+' модов';$('cram').textContent=S.ram+' ГБ'}
+function drawMods(){$('ml').innerHTML='';M.forEach(m=>{const r=document.createElement('div');r.className='row';r.innerHTML=`<div><b>${m.name}</b><small>${m.desc}</small></div>`;const s=document.createElement('button');s.className='sw'+(S.mods[m.slug]?' on':'');s.onclick=()=>{S.mods[m.slug]=!S.mods[m.slug];s.classList.toggle('on');save();chips()};r.append(s);$('ml').append(r)})}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t))});
+api.state().then(d=>{S=d.settings;M=d.mods;$('ver').textContent='Minecraft '+d.mc+' · Fabric';$('cmc').textContent=d.mc;
+ $('nick').value=S.nick;$('ram').value=S.ram;$('ramv').textContent=S.ram+' ГБ';$('java').value=S.java==='java'?'':S.java;$('min').classList.toggle('on',S.minimize);drawMods();chips();
+ $('nick').oninput=e=>{S.nick=e.target.value;save()};
+ $('ram').oninput=e=>{S.ram=+e.target.value;$('ramv').textContent=S.ram+' ГБ';save();chips()};
+ $('java').oninput=e=>{S.java=e.target.value;save()};
+ $('min').onclick=e=>{S.minimize=!S.minimize;e.target.classList.toggle('on');save()};
+ $('fold').onclick=()=>api.folder()});
+$('go').onclick=()=>{$('go').disabled=true;$('go').textContent='Запуск…';$('st').className='st';$('fill').style.width='0';api.play()};
+const reset=()=>{$('go').disabled=false;$('go').textContent='Играть'};
+api.on('stage',t=>{$('st').textContent=t});
+api.on('progress',p=>{if(p.total)$('fill').style.width=Math.min(100,p.task/p.total*100)+'%'});
+api.on('error',t=>{$('st').className='st err';$('st').textContent=t;reset()});
+api.on('closed',c=>{$('st').textContent='Игра закрыта';$('fill').style.width='0';reset()});
+api.on('log',m=>{const l=$('lg');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight});
+</script></body></html>
