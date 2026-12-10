@@ -70,7 +70,7 @@ const save=()=>api.save(S);
 function chips(){const n=Object.values(S.mods).filter(Boolean).length;$('cmods').textContent=n+' модов';$('cram').textContent=S.ram+' ГБ'}
 function drawMods(){$('ml').innerHTML='';M.forEach(m=>{const r=document.createElement('div');r.className='row';r.innerHTML=`<div><b>${m.name}</b><small>${m.desc}</small></div>`;const s=document.createElement('button');s.className='sw'+(S.mods[m.slug]?' on':'');s.onclick=()=>{S.mods[m.slug]=!S.mods[m.slug];s.classList.toggle('on');save();chips()};r.append(s);$('ml').append(r)})}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t))});
-api.state().then(d=>{S=d.settings;M=d.mods;$('ver').textContent='Minecraft '+d.mc+' · Fabric';$('cmc').textContent=d.mc;
+api.state().then(d=>{S=d.settings;M=d.mods;$('ver').textContent='Eclips 1.1 · Minecraft '+d.mc+' · Fabric';$('cmc').textContent=d.mc;
  $('nick').value=S.nick;$('ram').value=S.ram;$('ramv').textContent=S.ram+' ГБ';$('java').value=S.java==='java'?'':S.java;$('min').classList.toggle('on',S.minimize);drawMods();chips();
  $('nick').oninput=e=>{S.nick=e.target.value;save()};
  $('ram').oninput=e=>{S.ram=+e.target.value;$('ramv').textContent=S.ram+' ГБ';save();chips()};

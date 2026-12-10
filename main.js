@@ -9,7 +9,6 @@ const root = path.join(app.getPath('appData'), '.eclips');
 const modsDir = path.join(root, 'mods');
 const cfgFile = path.join(root, 'settings.json');
 const MODS = [
-  { slug: 'eclips-visuals', name: 'Eclips Visuals', desc: 'Свои визуалы: шляпы, хитбоксы, HUD (меню на правом Shift)', bundled: true },
   { slug: 'fabric-api', name: 'Fabric API', desc: 'Нужен почти всем модам' },
   { slug: 'sodium', name: 'Sodium', desc: 'Быстрая отрисовка, больше FPS' },
   { slug: 'iris', name: 'Iris Shaders', desc: 'Поддержка шейдеров' },
@@ -19,7 +18,7 @@ const MODS = [
 ];
 const defaults = {
   nick: 'Player', ram: 4, java: '', minimize: true,
-  mods: { 'eclips-visuals': true, 'fabric-api': true, sodium: true, iris: true, zoomify: true, visuality: true, lambdynamiclights: false }
+  mods: { 'fabric-api': true, sodium: true, iris: true, zoomify: true, visuality: true, lambdynamiclights: false }
 };
 
 let win, busy = false;
@@ -105,15 +104,9 @@ async function installMod(m) {
 
 async function syncMods(s) {
   fs.mkdirSync(modsDir, { recursive: true });
+  try { fs.unlinkSync(path.join(modsDir, 'eclips-visuals.jar')); } catch {}
   for (const m of MODS) {
     const file = path.join(modsDir, `${m.slug}.jar`);
-    if (m.bundled) {
-      if (s.mods[m.slug]) {
-        try { fs.writeFileSync(file, fs.readFileSync(path.join(__dirname, 'assets', `${m.slug}.jar`))); }
-        catch (e) { log(`Не удалось установить ${m.name}: ${e.message}`); }
-      } else if (fs.existsSync(file)) fs.unlinkSync(file);
-      continue;
-    }
     if (!s.mods[m.slug]) { if (fs.existsSync(file)) fs.unlinkSync(file); continue; }
     if (fs.existsSync(file)) continue;
     try { log(`Скачиваю мод ${m.name}…`); await installMod(m); }

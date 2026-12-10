@@ -18,18 +18,16 @@
   "build": {
     "appId": "dev.eclips.launcher",
     "productName": "Eclips",
-    "icon": "icon.ico",
+    "icon": "icon.png",
     "files": [
       "main.js",
       "preload.js",
       "index.html",
-      "icon.png",
-      "assets/**",
-      "icon.ico"
+      "icon.png"
     ],
     "win": {
       "target": "portable",
-      "icon": "icon.ico"
+      "icon": "icon.png"
     },
     "artifactName": "Eclips.exe"
   }
